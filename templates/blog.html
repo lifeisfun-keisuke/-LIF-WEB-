@@ -3,15 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ブログ・お知らせ｜株式会社LIF（リフ）</title>
-<link rel="canonical" href="https://www.lif.jp/blog">
+<!-- このファイルは scripts/build.mjs が使うテンプレートです。{{...}} はビルド時に置き換わります -->
+<title>{{PAGE_TITLE}}</title>
+<link rel="canonical" href="{{CANONICAL}}">{{HEAD_EXTRA}}
 <link rel="icon" href="/favicon.png" type="image/png">
 <meta name="description" content="株式会社LIF（リフ）のブログ・お知らせ一覧です。WEB制作・SNS運用・広告運用・IT開発に関する情報をお届けします。">
 
 <!-- OGP / SNSシェア -->
-<meta property="og:title" content="ブログ・お知らせ｜株式会社LIF（リフ）">
+<meta property="og:title" content="{{PAGE_TITLE}}">
 <meta property="og:description" content="株式会社LIF（リフ）のブログ・お知らせ一覧です。WEB制作・SNS運用・広告運用・IT開発に関する情報をお届けします。">
-<meta property="og:url" content="https://www.lif.jp/blog">
+<meta property="og:url" content="{{CANONICAL}}">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://www.lif.jp/lif-ogp.png">
 <meta property="og:image:width" content="1200">
@@ -110,7 +111,9 @@
  /* category tab */
  .cat-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;}
  .cat-btn{background:var(--paper);border:1px solid var(--hair);color:var(--ink-soft);padding:8px 18px;border-radius:999px;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;}
- .cat-btn:hover, .cat-btn.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent);}
+ .cat-btn.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent);}
+ /* マウスを乗せたときは枠線と文字色だけ（選択中の塗りつぶしと区別する）。スマホでは付けない */
+ @media (hover:hover){ .cat-btn:not(.active):hover{border-color:var(--accent);color:var(--accent);} }
 
  /* blog list */
  .block{padding:40px 0 60px;min-height:50vh;}
@@ -123,6 +126,14 @@
  .blog-badge{background:var(--paper);color:var(--accent);font-size:11px;font-weight:700;padding:2px 10px;border-radius:4px;border:1px solid var(--hair);}
  .blog-date{font-size:12px;color:var(--muted);}
  .blog-card h2{font-size:17px;font-weight:700;line-height:1.5;margin-bottom:12px;color:var(--ink);}
+ .blog-card[hidden]{display:none;}
+ .blog-empty{grid-column:1/-1;text-align:center;padding:40px 0;color:var(--muted);}
+
+ /* pagination */
+ .pager{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:48px;font-size:14px;}
+ .pager a{color:var(--accent);text-decoration:none;font-weight:700;border:1px solid var(--hair);background:var(--paper-2);padding:8px 18px;border-radius:999px;}
+ .pager a:hover{border-color:var(--accent);}
+ .pager .pager-num{color:var(--muted);}
 
  footer{border-top:1px solid var(--hair);padding:28px 0;}
  .foot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);letter-spacing:.04em;flex-wrap:wrap;gap:14px;}
@@ -162,12 +173,12 @@
  <h1>ブログ・お知らせ</h1>
  
  <div class="cat-tabs" id="cat-tabs">
-   <button class="cat-btn active" data-cat="all">すべて</button>
-   <button class="cat-btn" data-cat="WEB制作">WEB制作</button>
-   <button class="cat-btn" data-cat="SNS運用">SNS運用</button>
-   <button class="cat-btn" data-cat="広告運用">広告運用</button>
-   <button class="cat-btn" data-cat="IT・システム開発">IT・システム開発</button>
-   <button class="cat-btn" data-cat="その他">その他</button>
+   <button class="cat-btn active" data-cat="all" aria-pressed="true">すべて</button>
+   <button class="cat-btn" data-cat="WEB制作" aria-pressed="false">WEB制作</button>
+   <button class="cat-btn" data-cat="SNS運用" aria-pressed="false">SNS運用</button>
+   <button class="cat-btn" data-cat="広告運用" aria-pressed="false">広告運用</button>
+   <button class="cat-btn" data-cat="IT・システム開発" aria-pressed="false">IT・システム開発</button>
+   <button class="cat-btn" data-cat="その他" aria-pressed="false">その他</button>
  </div>
  </div>
 </section>
@@ -175,8 +186,10 @@
 <section class="block">
  <div class="wrap">
  <div class="blog-grid" id="blog-list">
- <p>記事を読み込んでいます...</p>
+{{ARTICLE_CARDS}}
+ <p class="blog-empty" id="blog-empty" hidden>該当する記事がまだありません。</p>
  </div>
+{{PAGINATION}}
  </div>
 </section>
 
@@ -204,66 +217,33 @@ menuToggle.addEventListener('click', () => {
  navLinks.classList.toggle('active');
 });
 
-// microCMSから記事一覧を取得
-const SERVICE_DOMAIN = "lif-blog";
-const API_KEY = "aNSRRWHVUP1dB7GOytLS0gqqwyEItBHXDJho";
-
-let allArticles = [];
-
-fetch(`https://${SERVICE_DOMAIN}.microcms.io/api/v1/blogs`, {
- headers: { "X-MICROCMS-API-KEY": API_KEY }
-})
-.then(res => res.json())
-.then(data => {
- allArticles = data.contents || [];
- renderArticles('all');
-})
-.catch(err => {
- console.error(err);
- document.getElementById('blog-list').innerHTML = '<p>記事の読み込みに失敗しました。</p>';
-});
-
+// カテゴリタブ：このページに表示している記事の中で絞り込む
 function renderArticles(categoryFilter) {
- const listContainer = document.getElementById('blog-list');
- const filtered = categoryFilter === 'all' 
-   ? allArticles 
-   : allArticles.filter(a => {
-       const cat = Array.isArray(a.category) ? a.category[0] : a.category;
-       return cat === categoryFilter;
-     });
-
- if (filtered.length === 0) {
-   listContainer.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:40px 0; color:var(--muted);">該当する記事がまだありません。</p>';
-   return;
- }
-
- listContainer.innerHTML = filtered.map(article => {
-   const date = new Date(article.publishedAt || article.createdAt).toLocaleDateString('ja-JP');
-   const imgUrl = article.eyecatch ? article.eyecatch.url : '/hero-img.jpg';
-   const catName = Array.isArray(article.category) ? article.category[0] : (article.category || 'その他');
-
-   return `
-   <a href="/post/${article.id}" class="blog-card">
-   <img src="${imgUrl}" alt="${article.title}">
-   <div class="blog-card-body">
-   <div class="blog-meta">
-     <span class="blog-badge">${catName}</span>
-     <span class="blog-date">${date}</span>
-   </div>
-   <h2>${article.title}</h2>
-   </div>
-   </a>
-   `;
- }).join('');
+ const cards = document.querySelectorAll('#blog-list .blog-card');
+ let shown = 0;
+ cards.forEach(card => {
+   const match = categoryFilter === 'all' || card.dataset.cat === categoryFilter;
+   card.hidden = !match;
+   if (match) shown++;
+ });
+ document.getElementById('blog-empty').hidden = shown > 0;
 }
 
-// カテゴリタブ切り替え処理
+// カテゴリタブ切り替え処理（選択中は常に1つだけ）
+function setActiveTab(categoryFilter) {
+ document.querySelectorAll('.cat-btn').forEach(btn => {
+   const isActive = btn.dataset.cat === categoryFilter;
+   btn.classList.toggle('active', isActive);
+   btn.setAttribute('aria-pressed', String(isActive));
+ });
+ renderArticles(categoryFilter);
+}
 document.getElementById('cat-tabs').addEventListener('click', (e) => {
- if (!e.target.classList.contains('cat-btn')) return;
- document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
- e.target.classList.add('active');
- renderArticles(e.target.dataset.cat);
+ const btn = e.target.closest('.cat-btn');
+ if (!btn) return;
+ setActiveTab(btn.dataset.cat);
 });
+setActiveTab('all');
 </script>
 
 </body>

@@ -1,0 +1,11 @@
+{
+  "name": "lif-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}

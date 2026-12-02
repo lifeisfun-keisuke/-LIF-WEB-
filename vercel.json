@@ -1,10 +1,14 @@
 {
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/post", "destination": "/blog", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/mission", "destination": "/#mission" },
     { "source": "/service", "destination": "/#service" },
-    { "source": "/strength", "destination": "/#strength" },
-    { "source": "/post/:id", "destination": "/post" }
+    { "source": "/strength", "destination": "/#strength" }
   ]
 }

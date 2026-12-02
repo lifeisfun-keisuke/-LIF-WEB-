@@ -3,27 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ブログ記事｜株式会社LIF（リフ）</title>
-<!-- canonical：/post/:id のテンプレートのため記事URLをJSで設定（静的に入れると全記事が同一URL扱いになるため） -->
-<script>
-(function(){var p=location.pathname.split('/').filter(Boolean);var id=new URLSearchParams(location.search).get('id');
-if(!id&&p.length>1&&p[0]==='post'){id=p[p.length-1];}
-if(id){var l=document.createElement('link');l.rel='canonical';l.href='https://www.lif.jp/post/'+encodeURIComponent(id);document.head.appendChild(l);}})();
-</script>
-<meta name="description" content="株式会社LIF（リフ）のブログ記事です。WEB制作・SNS運用・広告運用・IT開発に関する情報をお届けします。">
-
-<!-- OGP / SNSシェア -->
-<meta property="og:title" content="ブログ記事｜株式会社LIF（リフ）">
-<meta property="og:description" content="株式会社LIF（リフ）のブログ記事です。WEB制作・SNS運用・広告運用・IT開発に関する情報をお届けします。">
-<meta property="og:url" content="https://www.lif.jp/blog">
-<meta property="og:type" content="article">
-<meta property="og:image" content="https://www.lif.jp/lif-ogp.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:site_name" content="株式会社LIF">
-<meta property="og:locale" content="ja_JP">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://www.lif.jp/lif-ogp.png">
+<!-- このファイルは scripts/build.mjs が使うテンプレートです。{{...}} はビルド時に置き換わります -->
+{{HEAD_META}}
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,7 +66,7 @@ if(id){var l=document.createElement('link');l.rel='canonical';l.href='https://ww
  article{padding:60px 0;background:var(--paper-2);margin-top:20px;margin-bottom:40px;border-radius:12px;border:1px solid var(--hair);}
  .post-date{font-size:13px;color:var(--muted);margin-bottom:12px;display:block;}
  .post-title{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:clamp(24px,4vw,38px);line-height:1.4;margin-bottom:24px;}
- .post-eyecatch{width:100%;height:auto;max-height:550px;object-fit:cover;border-radius:8px;margin-bottom:32px;}
+ .post-eyecatch{display:block;width:100%;height:auto;max-height:550px;object-fit:cover;border-radius:8px;margin-bottom:32px;}
  .post-content{font-size:16px;color:var(--ink-soft);line-height:2.1;}
  .post-content h2{font-size:22px;color:var(--ink);margin:40px 0 16px;border-bottom:2px solid var(--hair);padding-bottom:8px;}
  .post-content h3{font-size:18px;color:var(--ink);margin:32px 0 12px;}
@@ -129,10 +110,7 @@ if(id){var l=document.createElement('link');l.rel='canonical';l.href='https://ww
 <main class="wrap">
  <article>
  <div class="wrap">
- <span class="post-date" id="post-date"></span>
- <h1 class="post-title" id="post-title">読み込み中...</h1>
- <img id="post-eyecatch" class="post-eyecatch" style="display:none;" alt="">
- <div class="post-content" id="post-content"></div>
+{{POST_BODY}}
  <a href="/blog" class="back-link">← ブログ一覧へ戻る</a>
  </div>
  </article>
@@ -161,47 +139,6 @@ menuToggle.addEventListener('click', () => {
  menuToggle.classList.toggle('active');
  navLinks.classList.toggle('active');
 });
-
-// microCMSから記事詳細を取得
-const SERVICE_DOMAIN = "lif-blog";
-const API_KEY = "aNSRRWHVUP1dB7GOytLS0gqqwyEItBHXDJho";
-
-// URLから記事IDを取得（/post/first-post でも ?id=first-post でも対応）
-const pathParts = window.location.pathname.split('/').filter(Boolean);
-const urlParams = new URLSearchParams(window.location.search);
-let contentId = urlParams.get('id');
-
-if (!contentId && pathParts.length > 0) {
-  contentId = pathParts[pathParts.length - 1];
-  if (contentId === 'post' || contentId === 'post.html') {
-    contentId = null;
-  }
-}
-
-if (contentId) {
- fetch(`https://${SERVICE_DOMAIN}.microcms.io/api/v1/blogs/${contentId}`, {
- headers: { "X-MICROCMS-API-KEY": API_KEY }
- })
- .then(res => res.json())
- .then(data => {
- document.title = `${data.title}｜株式会社LIF（リフ）`;
- document.getElementById('post-title').textContent = data.title;
- document.getElementById('post-date').textContent = new Date(data.publishedAt || data.createdAt).toLocaleDateString('ja-JP');
- document.getElementById('post-content').innerHTML = data.content;
-
- if (data.eyecatch) {
- const imgEl = document.getElementById('post-eyecatch');
- imgEl.src = data.eyecatch.url;
- imgEl.style.display = 'block';
- }
- })
- .catch(err => {
- console.error(err);
- document.getElementById('post-title').textContent = '記事が見つかりませんでした。';
- });
-} else {
- document.getElementById('post-title').textContent = '記事が指定されていません。';
-}
 </script>
 
 </body>

@@ -3,3 +3,10 @@
 *.microcms-key
 
 .DS_Store
+
+# ビルド成果物
+dist/
+
+# ローカル用の環境変数（APIキー入り・絶対にコミットしない）
+.env.local
+.env*.local
