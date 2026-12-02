@@ -157,6 +157,11 @@ function decodeEntities(s) {
     .replace(/&amp;/g, '&');
 }
 
+/** microCMS の description 欄（テキストエリア）：前後の空白を除き、途中の改行・連続空白は1つの空白にまとめる */
+function cleanDescription(s) {
+  return typeof s === 'string' ? s.replace(/\s+/g, ' ').trim() : '';
+}
+
 /** 本文からHTMLタグを除いた先頭約120文字 */
 function makeDescription(html) {
   const text = decodeEntities(
@@ -205,7 +210,11 @@ function writeFile(relPath, content) {
 function renderPost(template, a) {
   const url = `${SITE_URL}${postPath(a)}`;
   const pageTitle = `${a.title}${TITLE_SUFFIX}`;
-  const description = makeDescription(a.content) || `${a.title}｜株式会社LIF（リフ）のブログ記事です。`;
+  // microCMS の description（任意）を優先。空なら本文の先頭から作る
+  const description =
+    cleanDescription(a.description) ||
+    makeDescription(a.content) ||
+    `${a.title}｜株式会社LIF（リフ）のブログ記事です。`;
   const image = a.eyecatch?.url;
   const ogImage = image || DEFAULT_OGP;
   const published = publishedDate(a);
