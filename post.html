@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ブログ記事｜株式会社LIF（リフ）</title>
+<!-- canonical：/post/:id のテンプレートのため記事URLをJSで設定（静的に入れると全記事が同一URL扱いになるため） -->
+<script>
+(function(){var p=location.pathname.split('/').filter(Boolean);var id=new URLSearchParams(location.search).get('id');
+if(!id&&p.length>1&&p[0]==='post'){id=p[p.length-1];}
+if(id){var l=document.createElement('link');l.rel='canonical';l.href='https://www.lif.jp/post/'+encodeURIComponent(id);document.head.appendChild(l);}})();
+</script>
 <meta name="description" content="株式会社LIF（リフ）のブログ記事です。WEB制作・SNS運用・広告運用・IT開発に関する情報をお届けします。">
 
 <!-- OGP / SNSシェア -->
